@@ -1,4 +1,35 @@
-﻿int[] numbers = { 7, -2, 5, 7, 0, -2, 9 };
+﻿int count = ReadIntInRange("Количество элементов (0–20): ", 0, 20);
+int[] numbers = new int[count];
+
+for (int i = 0; i < numbers.Length; i++)
+{
+    numbers[i] = ReadIntInRange($"Элемент {i}: ", -100, 100);
+}
+
+int target = ReadIntInRange("Какое число найти: ", -100, 100);
+int linearIndexSource = LinearSearch(numbers, target);
+
+int[] bubbleCopy = CopyArray(numbers);
+int[] selectionCopy = CopyArray(numbers);
+BubbleSort(bubbleCopy);
+SelectionSort(selectionCopy);
+
+int linearIndexSorted = LinearSearch(bubbleCopy, target);
+int binaryIndex = BinarySearchFirst(bubbleCopy, target);
+
+Console.WriteLine(">>> Поиск и сортировка <<<");
+Console.WriteLine();
+Console.WriteLine($"Исходный массив: [{string.Join(" ", numbers)}]");
+Console.WriteLine($"Пузырьковая сортировка: [{string.Join(" ", bubbleCopy)}]");
+Console.WriteLine($"Сортировка выбором: [{string.Join(" ", selectionCopy)}]");
+Console.WriteLine($"Исходный массив после сортировок: [{string.Join(" ", numbers)}]");
+
+Console.WriteLine();
+PrintSearchResult("Линейный поиск в исходном массиве", linearIndexSource);
+PrintSearchResult("Линейный поиск в отсортированном массиве", linearIndexSorted);
+PrintSearchResult("Двоичный поиск в отсортированном массиве", binaryIndex);
+
+
 int[] CopyArray(int[] numbers)
 {
     int[] copy = new int[numbers.Length];
@@ -10,67 +41,49 @@ int[] CopyArray(int[] numbers)
 
     return copy;
 }
-Console.WriteLine($"Исходный массив: [{string.Join(" ", numbers)}]");
 
-// int[] source = { 3, 1, 2 };
-// int[] copy = CopyArray(source);
-// copy[0] = 100;
-// Console.WriteLine($"source: [{string.Join(" ", source)}] copy: [{string.Join(" ", copy)}]");
+int LinearSearch(int[] numbers, int target)
+{
+    for (int i = 0; i < numbers.Length; i++)
+    {
+        if (numbers[i] == target)
+        {
+            return i;
+        }
+    }
 
-// int LinearSearch(int[] numbers, int target)
-// {
-//     for (int i = 0; i < numbers.Length; i++)
-//     {
-//         if (numbers[i] == target)
-//         {
-//             return i;
-//         }
-//     }
-
-//     return -1;
-// }
-// Console.WriteLine(LinearSearch(numbers, 7));
-// Console.WriteLine(LinearSearch(numbers, -2));
-// Console.WriteLine(LinearSearch(numbers, 9));
-// Console.WriteLine(LinearSearch(numbers, 100));
-// Console.WriteLine(LinearSearch(new int[0], 7));
+    return -1;
+}
 
 
-// int BinarySearchFirst(int[] numbers, int target)
-// {
-//     int left = 0;
-//     int right = numbers.Length - 1;
-//     int result = -1;
+int BinarySearchFirst(int[] numbers, int target)
+{
+    int left = 0;
+    int right = numbers.Length - 1;
+    int result = -1;
 
-//     while (left <= right)
-//     {
-//         int middle = left + (right - left) / 2;
+    while (left <= right)
+    {
+        int middle = left + (right - left) / 2;
 
-//         if (numbers[middle] == target)
-//         {
-//             result = middle;
-//             right = middle - 1;
-//         }
-//         else if (numbers[middle] < target)
-//         {
-//             left = middle + 1;
-//         }
-//         else
-//         {
-//             right = middle - 1;
-//         }
-//     }
+        if (numbers[middle] == target)
+        {
+            result = middle;
+            right = middle - 1;
+        }
+        else if (numbers[middle] < target)
+        {
+            left = middle + 1;
+        }
+        else
+        {
+            right = middle - 1;
+        }
+    }
 
-//     return result;
-// }
+    return result;
+}
 
-// int[] orderedExample = { -2, -2, 0, 5, 7, 7, 9 };
-
-// Console.WriteLine(BinarySearchFirst(orderedExample, -2));
-// Console.WriteLine(BinarySearchFirst(orderedExample, 7));
-// Console.WriteLine(BinarySearchFirst(orderedExample, 9));
-// Console.WriteLine(BinarySearchFirst(orderedExample, 6));
-// Console.WriteLine(BinarySearchFirst(new int[0], 7));
 
 void BubbleSort(int[] numbers)
 {
@@ -96,11 +109,6 @@ void BubbleSort(int[] numbers)
     }
 }
 
-int[] bubbleSorted = CopyArray(numbers);
-BubbleSort(bubbleSorted);
-
-Console.WriteLine($"Пузырьковая сортировка: [{string.Join(" ", bubbleSorted)}]");
-Console.WriteLine($"Исходный массив: [{string.Join(" ", numbers)}]");
 
 void SelectionSort(int[] numbers)
 {
@@ -124,6 +132,53 @@ void SelectionSort(int[] numbers)
         }
     }
 }
-int[] selectionSorted = CopyArray(numbers);
-SelectionSort(selectionSorted);
-Console.WriteLine($"Сортировка выбором: [{string.Join(" ", selectionSorted)}]");
+
+int ReadIntInRange(string prompt, int min, int max)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string input = Console.ReadLine();
+
+        if (int.TryParse(input, out int value) && value >= min && value <= max)
+        {
+            return value;
+        }
+
+        Console.WriteLine($"Введите целое число от {min} до {max}");
+    }
+}
+
+void PrintSearchResult(string title, int index)
+{
+    if (index == -1)
+    {
+        Console.WriteLine($"{title}: значение не найдено");
+    }
+    else
+    {
+        Console.WriteLine($"{title}: первый индекс {index}");
+    }
+}
+
+
+
+void BubbleSortDescending(int[] numbers){
+    for (int pass = 0; pass < numbers.Length - 1; pass++){
+        bool swapped = false;
+        for (int i = 0; i < numbers.Length - 1 - pass; i++){
+            if (numbers[i] < numbers[i + 1]){
+                int temp = numbers[i];
+                numbers[i] = numbers[i + 1];
+                numbers[i + 1] = temp;
+                swapped = true;
+            }
+        }
+        if (!swapped){
+            break;
+        }
+    }
+}
+int[] descendingCopy = CopyArray(numbers);
+BubbleSortDescending(descendingCopy);
+Console.WriteLine($"Пузырьковая сортировка по убыванию: [{string.Join(" ", descendingCopy)}]");
